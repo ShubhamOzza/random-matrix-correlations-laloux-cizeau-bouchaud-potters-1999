@@ -48,5 +48,20 @@
  "implied_lambda1": {
   "value": 60,
   "where": "derived: 0.85 = 1 - lambda_1/406, consistent with both ratios"
+ },
+ "posthoc": {
+  "note": "Added after pre-registration, from Bouchaud and Potters (2009), Financial Applications of Random Matrix Theory: a short review, arXiv 0910.1205. Not used in any registered claim.",
+  "eq29": {
+   "where": "p.6, eq. (29): R_in = R_true sqrt(1-q) = R_out (1-q), written for risks R, for IID returns and any true C"
+  },
+  "raw_out_in_ratio": {
+   "value": 2.51,
+   "theory": 2.0,
+   "q": 0.5,
+   "where": "p.19, Sect. V B: ratio of out-of-sample to in-sample risk with no cleaning, against the expected 1/(1-q) = 2"
+  },
+  "ranking": {
+   "where": "p.19: eigenvalue clipping is the best cleaning in their test; shrinkage is less efficient than RMT-based cleaning"
+  }
  }
 }
