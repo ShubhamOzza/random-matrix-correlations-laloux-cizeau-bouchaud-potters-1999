@@ -1,0 +1,67 @@
+# Pre-registered before any price data was downloaded. Every setting the code uses lives here.
+paper:
+  cite: "Laloux, L., Cizeau, P., Bouchaud, J.-P. and Potters, M. (1999). Noise Dressing of Financial Correlation Matrices. Physical Review Letters 83(7), 1467-1470."
+  doi: "10.1103/PhysRevLett.83.1467"
+  arxiv: "cond-mat/9810255"
+  companion: "Potters, M., Bouchaud, J.-P. and Laloux, L. (2005). Financial Applications of Random Matrix Theory: Old Laces and New Pieces. Acta Physica Polonica B 36(9), 2767-2784. arXiv physics/0507111."
+
+data:
+  universe_url: "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
+  source: yfinance            # daily closes adjusted for splits and dividends (auto_adjust)
+  start: "1990-01-01"
+  returns: log                # delta x_i(t) = log price change, then each stock demeaned and scaled to unit variance (paper footnote)
+  max_daily_abs_return: 0.5   # a log return above this in absolute value is treated as a data error and the stock dropped
+  seed: 1999
+
+spectrum:
+  T: 1309                     # trading days, as in the paper
+  N: 406                      # stocks, as in the paper (Q = T/N = 3.22)
+  periods:
+    paper: {end: "1996-12-31"}   # the 1309 trading days ending in 1996; survivors only (today's index members)
+    recent: {end: "latest"}      # the 1309 trading days ending on the last full month of data
+  # if fewer than N stocks have complete data in a period, all of them are used and Q is reported
+  fit:
+    sigma2_grid: [0.30, 1.00, 0.005]   # start, stop, step
+    lambda_grid: [0.0, 4.0, 400]       # where the smoothed density is compared with the Marchenko-Pastur density
+    kde_bandwidth: 0.08                # Gaussian kernel width for the "smoothed density" of Fig. 1
+  porter_thomas:
+    n_bulk_vectors: 5                  # eigenvectors evenly spaced inside the fitted bulk
+    ks_alpha: 0.01
+  sectors:
+    top_loadings: 20                   # stocks with the largest |component| in an outlier eigenvector
+    dominance_share: 0.40              # an eigenvector is "a sector" if one GICS sector has at least this share of them
+
+simulation:                            # eq. (13) of the 2005 review: true C = identity
+  N: 406
+  T: 1309
+  draws: 200
+  seed: 13
+
+oos:                                   # out-of-sample risk of the minimum-variance portfolio (Fig. 1 of the 2005 review)
+  N: 250                               # stocks drawn at random from those with complete data over the whole span
+  span_start: "2005-01-01"
+  estimation_days: 500                 # q = N/T = 0.5
+  holding_days: 21                     # re-estimate and rebalance every 21 trading days
+  annualize: 252
+  rules: [raw, clipped, shrunk, pca, ew]
+  # raw: sample covariance; clipped: eigenvalues below the MP edge replaced by their mean (eq. 17, trace kept);
+  # shrunk: Ledoit-Wolf shrinkage of the correlation matrix toward the identity (eq. 16 with alpha chosen from data);
+  # pca: the k eigenvalues above the edge as factors plus a diagonal residual; ew: 1/N, no estimate needed.
+  edge_sigma2: market                  # MP edge with sigma^2 = 1 - lambda_1/N, the paper's market-removed value
+  frontier_points: 15                  # risk-return curve of Fig. 1 of the review, gains = in-sample mean returns
+
+claims:
+  bulk_share_min: 0.90                 # paper: 94% of eigenvalues inside the fitted bulk
+  top_ratio_min: 15                    # paper: lambda_1 is 25 times the sigma^2 = 1 edge (30 times the sigma^2 = 0.85 edge)
+  sigma2_tol: 0.10                     # paper: best fit sigma^2 = 0.74 (paper period)
+  outlier_var_tol: 0.10                # paper: eigenvalues above the edge carry 26% of the variance (paper period)
+  pt_min_pass: 4                       # of 5 bulk eigenvectors not rejected as Gaussian
+  sim_rel_tol: 0.02                    # eq. (13) ratios within 2% on average
+  market_corr_min: 0.95                # first eigenvector portfolio against the equal-weighted portfolio
+  sector_min_share: 0.5                # at least half of eigenvectors 2..k are dominated by one sector
+  alpha: 0.05
+  # out of sample (my test of the review's Fig. 1 on today's data, no paper number to match):
+  #   raw_underestimates: realized / predicted variance of raw minimum variance above raw_ratio_min
+  #   cleaning_helps: realized / predicted closer to 1 for clipped than for raw
+  #   clipped_beats_raw: clipped has lower realized variance than raw, HAC test on daily squared-return gaps, p < alpha
+  raw_ratio_min: 1.2

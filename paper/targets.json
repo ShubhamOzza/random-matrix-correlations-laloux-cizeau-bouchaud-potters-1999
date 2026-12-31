@@ -1,0 +1,52 @@
+{
+ "source": "Laloux, Cizeau, Bouchaud and Potters (1999), Physical Review Letters 83, 1467; numbers read from the arXiv version cond-mat/9810255, page numbers of that version. Equations (13), (16), (17) from Potters, Bouchaud and Laloux (2005), arXiv physics/0507111.",
+ "sample": {
+  "N": 406,
+  "T": 1309,
+  "Q": 3.22,
+  "years": "1991-1996",
+  "where": "p.2, text"
+ },
+ "top_ratio_text": {
+  "value": 25,
+  "where": "p.2, text: the highest eigenvalue is 25 times the predicted lambda_max (edge with sigma^2 = 1, lambda_max = 2.43 for Q = 3.22)"
+ },
+ "top_ratio_caption": {
+  "value": 30,
+  "where": "p.2, Fig. 1 caption: 30 times greater than lambda_max (edge with sigma^2 = 0.85, lambda_max = 2.06)"
+ },
+ "sigma2_market": {
+  "value": 0.85,
+  "where": "p.2, text: sigma^2 = 1 - lambda_max/N = 0.85"
+ },
+ "sigma2_fit": {
+  "value": 0.74,
+  "where": "p.2, text and Fig. 1 caption"
+ },
+ "bulk_share": {
+  "value": 0.94,
+  "where": "p.2 and p.3: 94% of the spectrum"
+ },
+ "outlier_variance_share": {
+  "value": 0.26,
+  "where": "p.3: less than 6% of the eigenvectors, responsible for 26% of the total volatility"
+ },
+ "porter_thomas": {
+  "where": "p.2, Fig. 2: bulk eigenvector components fit N(0,1) with no adjustable parameter; the top eigenvector does not"
+ },
+ "market_mode": {
+  "where": "p.2: the top eigenvector has roughly equal components on all N stocks"
+ },
+ "eq13": {
+  "where": "review p.3, eq. (13): with C = identity, R2_in = R2_true sqrt(1-q) = R2_out (1-q), q = N/T"
+ },
+ "notes": [
+  "The paper defines lambda_max with sigma^2 = 0.85 in the text and says 'subtracting the contribution of lambda_max' where it means lambda_1; I read it as sigma^2 = 1 - lambda_1/N.",
+  "The text gives the top eigenvalue as 25 times the edge and the caption as 30 times. Both fit lambda_1 of about 60: 25 x 2.43 with sigma^2 = 1 and 30 x 2.06 with sigma^2 = 0.85, and 1 - 60/406 = 0.85. So the two are the same eigenvalue against two edges; my claim uses the sigma^2 = 1 edge and the text's 25.",
+  "The arXiv header date is a LaTeX \\today stamp and is not the submission date (20 Oct 1998)."
+ ],
+ "implied_lambda1": {
+  "value": 60,
+  "where": "derived: 0.85 = 1 - lambda_1/406, consistent with both ratios"
+ }
+}
