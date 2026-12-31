@@ -89,6 +89,7 @@ def analyse(x: np.ndarray, cfg: dict, sectors: list[str] | None = None) -> dict:
         "sigma2_fit": fit["sigma2"],
         "edge_fit": edge_fit,
         "n_outliers": k,
+        "n_above_market_edge": int((eigs > mp_edges(Q, s2_market)[1]).sum()),
         "bulk_share": float(1 - outliers.mean()),
         "outlier_variance_share": float(eigs[outliers].sum() / N),
         "top_variance_share": lam1 / N,

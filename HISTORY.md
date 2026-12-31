@@ -46,3 +46,17 @@ simulation of eq. (13) (`simulate.py`), the five covariance estimates and the ro
 - Mistakes fixed before this commit: two figure titles claimed more than the data shows (fig. 6 said every estimate
   under-predicts risk, but 1/N's ratio is 1.00; fig. 3 said the sector signal "fades" before I had checked it by
   rank), and fig. 5's title overflowed.
+
+## 3. Notebook, README, method card, project page, tests and portfolio card
+
+Wrote the notebook (`tools/make_notebook.py` builds it from text with tokens, then it is executed), the README,
+MODEL_CARD and docs page from templates (`tools/render.py`), the tests, and `tools/make_card.py` for the portfolio
+card. Every number in the prose is a token; the sync tests fail if a document falls behind the results.
+
+- Checking the draft against the results changed three sentences. I had explained the remaining out-of-sample gap
+  by volatility changing over time, but 1/N's prediction from the same raw matrix is right on average (ratio 1.00),
+  so the gap comes from optimizing on the estimate; the notebook now says that. A signed simulation error read as
+  "within -0.01%"; it is now the largest absolute error. The sector sentence compared the first six eigenvectors
+  with the ones beyond the twelfth without saying so.
+- Added two result fields for the prose: the number of eigenvalues above the market-removed edge and the largest
+  absolute eq. (13) error for risks. No other result changed.

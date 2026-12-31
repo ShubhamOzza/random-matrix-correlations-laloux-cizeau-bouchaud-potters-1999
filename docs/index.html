@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much of a stock correlation matrix is noise? RMT replication</title>
+<meta name="description" content="A replication of Laloux, Cizeau, Bouchaud and Potters (1999): the eigenvalues of S&amp;P 500 correlation matrices against random-matrix noise, then whether cleaning lowers out-of-sample risk.">
+<!-- Generated from docs/index.template.html by tools/render.py. Every number comes from reports/results.json. -->
+<style>
+  :root { --ink: #191919; --ink2: #666666; --accent: #1d5fb0; --deep: #0f2f57; --card: #f3f6fa; --line: #dde3ea; --bg: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e8ecf0; --ink2: #a8b2bd; --accent: #7fb2ee; --card: #18212b; --line: #2a3644; --bg: #0f151c; }
+    figure img { background: #fff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  h1, h2, h3 { font-family: Cambria, Georgia, serif; line-height: 1.2; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header.hero { background: #0f2f57; color: #fff; padding: 64px 0 48px; }
+  .hero h1 { font-size: clamp(32px, 5vw, 50px); margin: 0 0 12px; }
+  .hero p.lead { font-size: 20px; color: #e3ecf7; max-width: 780px; margin: 0 0 26px; }
+  .hero .meta { color: #a9c4e6; font-size: 15px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn.primary { background: #f47230; color: #191919; }
+  .btn.ghost { border: 1.5px solid #a9c4e6; color: #fff; }
+  nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  nav.toc .wrap { display: flex; gap: 22px; overflow-x: auto; padding: 12px 24px; font-size: 15px; white-space: nowrap; }
+  nav.toc a { text-decoration: none; color: var(--ink2); }
+  section { padding: 48px 0 8px; }
+  section h2 { font-size: 30px; margin: 0 0 8px; }
+  p.sub { color: var(--ink2); max-width: 800px; margin-top: 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin: 24px 0; }
+  .stat { background: var(--card); border-radius: 12px; padding: 20px; }
+  .stat .n { font-family: Cambria, Georgia, serif; font-size: 40px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .stat .l { font-weight: 700; }
+  .stat .s { color: var(--ink2); font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15px; }
+  th { text-align: left; background: #0f2f57; color: #fff; padding: 9px 11px; font-weight: 600; }
+  td { padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .scroll { overflow-x: auto; }
+  figure { margin: 24px 0; }
+  figure img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  figcaption { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+  .note { background: var(--card); border-left: 4px solid #f47230; border-radius: 8px; padding: 16px 20px; margin: 24px 0; }
+  code { font-size: 15px; }
+  footer { margin-top: 56px; padding: 28px 0 44px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>How much of a stock correlation matrix is noise?</h1>
+    <p class="lead">A replication of Laloux, Cizeau, Bouchaud and Potters (1999): the eigenvalues of an S&amp;P 500
+      correlation matrix against what pure noise would give, on a 1990s window and on the latest
+      1,309 trading days, then a test of whether cleaning the matrix lowers the risk a
+      minimum-variance portfolio delivers.</p>
+    <div class="btns">
+      <a class="btn primary" href="#results">See the results</a>
+      <a class="btn ghost" href="https://github.com/ShubhamOzza/random-matrix-correlations-laloux-cizeau-bouchaud-potters-1999">Code on GitHub</a>
+      <a class="btn ghost" href="https://github.com/ShubhamOzza/random-matrix-correlations-laloux-cizeau-bouchaud-potters-1999/blob/main/notebooks/RMT_Correlation_Cleaning_Replication.ipynb">The notebook</a>
+      <a class="btn ghost" href="https://doi.org/10.1103/PhysRevLett.83.1467">The paper</a>
+    </div>
+    <div class="meta">Shubham Oza &middot; Independent project, paper replication &middot; prices to 2026-12-30</div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#results">Results</a><a href="#spectrum">Spectrum</a><a href="#vectors">Eigenvectors</a>
+  <a href="#eq13">Eq. (13)</a><a href="#oos">Out of sample</a><a href="#limits">Limits</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="results">
+  <h2>Results at a glance</h2>
+  <div class="stats">
+    <div class="stat"><div class="n">0.755</div><div class="l">best-fit noise variance, 1990s</div>
+      <div class="s">the paper: 0.74</div></div>
+    <div class="stat"><div class="n">92% / 81%</div><div class="l">eigenvalues inside the noise band</div>
+      <div class="s">1990s / latest window; the paper: 94%</div></div>
+    <div class="stat"><div class="n">14.8%</div><div class="l">delivered risk, raw minimum variance</div>
+      <div class="s">after promising 5.6%</div></div>
+    <div class="stat"><div class="n">12.6%</div><div class="l">delivered risk after RMT clipping</div>
+      <div class="s">262 monthly rebalances from 2005-01-03</div></div>
+  </div>
+  <p class="sub">7 of 11 pre-registered claims hold.</p>
+  <div class="scroll"><table><thead><tr><th>Claim</th><th>Result</th></tr></thead><tbody><tr><td>At least 90% of eigenvalues inside the fitted noise band, both periods (paper 94%)</td><td>fails</td></tr><tr><td>Top eigenvalue at least 15 times the noise edge, both periods (paper 25)</td><td>fails</td></tr><tr><td>Best-fit sigma^2 within 0.1 of the paper&#x27;s 0.74 (1990s)</td><td>holds</td></tr><tr><td>Eigenvalues above the edge carry 26% of variance, within 0.1 (1990s)</td><td>holds</td></tr><tr><td>At least 4 of 5 bulk eigenvectors look Gaussian and the top one does not, both periods</td><td>holds</td></tr><tr><td>Simulated in/true and in/out risk ratios within 2% of eq. (13)</td><td>fails</td></tr><tr><td>Top eigenvector portfolio correlates at least 0.95 with 1/N, both periods</td><td>holds</td></tr><tr><td>At least half of eigenvectors 2..k led by one sector, both periods</td><td>fails</td></tr><tr><td>Raw minimum variance: realized variance at least 1.2 times predicted</td><td>holds</td></tr><tr><td>RMT clipping predicts its own risk better than raw</td><td>holds</td></tr><tr><td>RMT clipping has lower realized risk than raw, HAC test p &lt; 0.05</td><td>holds</td></tr></tbody></table></div>
+</section>
+
+<section id="spectrum">
+  <h2>The eigenvalue density against pure noise</h2>
+  <p class="sub">In the 1990s window the paper's picture comes back: most eigenvalues fit the Marchenko-Pastur band
+    and a few, led by the market, stand far outside. Today's stocks are more correlated (average pairwise correlation
+    0.27 against 0.11), and more of the spectrum
+    sits outside the band.</p>
+  <figure><img src="figures/fig1_eigen_density.png" alt="Smoothed eigenvalue density against two Marchenko-Pastur curves, 1990s and latest window">
+    <figcaption>Only 239 of today's members have complete 1990s data, so Q is
+      5.48 there; the latest window keeps the paper's N = 406 and Q = 3.22.</figcaption></figure>
+  <div class="scroll"><table><thead><tr><th>Quantity</th><th>Paper</th><th>1990s (mine)</th><th>Latest (mine)</th></tr></thead><tbody><tr><td>Stocks N</td><td>406</td><td>239</td><td>406</td></tr><tr><td>Days T</td><td>1,309</td><td>1,309</td><td>1,309</td></tr><tr><td>Q = T/N</td><td>3.22</td><td>5.48</td><td>3.22</td></tr><tr><td>Top eigenvalue</td><td>60.0</td><td>29.2</td><td>114.9</td></tr><tr><td>Top / edge (sigma^2 = 1)</td><td>25.0</td><td>14.3</td><td>47.4</td></tr><tr><td>Top / edge (sigma^2 = 1 - lambda_1/N)</td><td>30.0</td><td>16.3</td><td>66.1</td></tr><tr><td>sigma^2 = 1 - lambda_1/N</td><td>0.85</td><td>0.88</td><td>0.72</td></tr><tr><td>Best-fit sigma^2</td><td>0.740</td><td>0.755</td><td>0.345</td></tr><tr><td>Share inside the band</td><td>94.0%</td><td>92.1%</td><td>80.5%</td></tr><tr><td>Variance above the edge</td><td>26.0%</td><td>31.4%</td><td>75.1%</td></tr><tr><td>Eigenvalues above the edge</td><td></td><td>19</td><td>79</td></tr><tr><td>Average pairwise correlation</td><td></td><td>0.106</td><td>0.266</td></tr></tbody></table></div>
+</section>
+
+<section id="vectors">
+  <h2>Eigenvectors: noise in the bulk, the market and sectors on top</h2>
+  <p class="sub">Bulk eigenvectors look like Gaussian noise (5 of 5 pass a
+    Kolmogorov-Smirnov test in the latest window); the top one has every stock on the same side, and the next ones
+    are mostly sectors.</p>
+  <figure><img src="figures/fig2_porter_thomas.png" alt="Histograms of eigenvector components against a standard normal"></figure>
+  <figure><img src="figures/fig3_sectors.png" alt="Share of the largest components in one GICS sector for each eigenvector above the band"></figure>
+</section>
+
+<section id="eq13">
+  <h2>How much optimization flatters itself</h2>
+  <p class="sub">The 2005 review's eq. (13), simulated with the paper's N and T: it holds for risks, not for the squared
+    risks it is printed with (within 0.14%). The authors' 2009 review prints it for risks.</p>
+  <figure><img src="figures/fig4_eq13.png" alt="Simulated ratios of in-sample to true and out-of-sample risk"></figure>
+</section>
+
+<section id="oos">
+  <h2>Out of sample: does cleaning help?</h2>
+  <p class="sub">On today's data the optimized portfolio's delivered risk is 2.57 times
+    what it promised with the raw matrix and 1.89 times after clipping. In the rolling
+    test, clipping cuts the delivered risk of minimum variance by 15%; the
+    lowest delivered risk belongs to PCA factors.</p>
+  <figure><img src="figures/fig5_frontier.png" alt="Risk against target return, in and out of sample, raw and clipped"></figure>
+  <figure><img src="figures/fig6_oos_risk.png" alt="Predicted against realized volatility for five estimates, and rolling realized volatility"></figure>
+  <div class="scroll"><table><thead><tr><th>Estimate</th><th>Predicted vol</th><th>Realized vol</th><th>Realized / predicted variance</th><th>Median largest |weight|</th><th>p vs raw</th></tr></thead><tbody><tr><td>raw sample</td><td>5.6%</td><td>14.8%</td><td>6.92</td><td>18.2%</td><td></td></tr><tr><td>RMT clipping</td><td>7.2%</td><td>12.6%</td><td>3.05</td><td>10.0%</td><td>0.000</td></tr><tr><td>Ledoit-Wolf</td><td>6.2%</td><td>13.1%</td><td>4.43</td><td>13.5%</td><td>0.000</td></tr><tr><td>PCA factors</td><td>6.7%</td><td>11.9%</td><td>3.21</td><td>10.3%</td><td>0.000</td></tr><tr><td>1/N</td><td>19.7%</td><td>19.7%</td><td>1.00</td><td>0.4%</td><td>1.000</td></tr></tbody></table></div>
+</section>
+
+<section id="limits">
+  <h2>Limits</h2>
+  <p class="sub">Today's index members only, so the 1990s window has survivors and fewer stocks than the paper; one
+    random draw of stocks per window; yfinance prices; long-short minimum variance only.</p>
+</section>
+
+</main>
+
+<footer><div class="wrap">Shubham Oza &middot; <a href="https://shubhamozza.github.io/shubhamoza.github.io/">Portfolio</a> &middot;
+  Every number on this page is generated from reports/results.json.</div></footer>
+</body>
+</html>

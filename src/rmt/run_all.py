@@ -181,6 +181,7 @@ def main() -> None:
             "raw_vol_ratio": float(np.sqrt(s["raw"]["ratio"])),
             "clipped_vol_ratio": float(np.sqrt(s["clipped"]["ratio"])),
             "vol_ratio_theory": 1 / (1 - oc["N"] / oc["estimation_days"]),
+            "eq13_R_err_max": max(abs(sim["err_R_in_over_true"]), abs(sim["err_R_in_over_out"])),
             "eq13_R_holds": abs(sim["err_R_in_over_true"]) <= cfg["claims"]["sim_rel_tol"]
                             and abs(sim["err_R_in_over_out"]) <= cfg["claims"]["sim_rel_tol"],
             "clipped_beats_shrunk": s["clipped"]["realized_vol"] < s["shrunk"]["realized_vol"],
